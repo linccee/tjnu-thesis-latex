@@ -1,0 +1,52 @@
+%==============================================================================
+% 天津师范大学研究生学位论文主文档
+% 编译方式：xelatex -> bibtex -> xelatex -> xelatex（或直接运行 latexmk）
+%==============================================================================
+\documentclass{tjnuthesis}
+
+%------------------------------------------------------------------------------
+% 论文基本信息（填写此处即可自动同步到封面与学位论文授权书）
+%------------------------------------------------------------------------------
+\classification{}                             % 分类编号（可留空）
+\unitcode{10065}                              % 单位代码（天津师范大学为 10065）
+\secretlevel{公开}                            % 密级
+\studentid{20230000000}                       % 学号
+\title{基于深度学习的台风强度与快速增强预测研究}  % 论文题目
+\author{张三}                                  % 学生姓名
+\degreelevel{硕士}                            % 申请学位级别（硕士 / 博士）
+\major{计算机科学与技术}                        % 申请专业名称
+\researchdir{人工智能与遥感图像处理}            % 研究方向
+\supervisor{李四}                             % 指导教师姓名
+\supervisortitle{教授}                        % 专业技术职称
+\submitdate{2026年6月}                        % 提交论文日期 / 毕业时间
+\signaturedate{2026 年 5 月 26 日}            % 声明与授权书签字日期
+
+\begin{document}
+
+%-------------------- 封面与声明页（无页码） --------------------
+\makecover
+\makedeclarations
+
+%-------------------- 前置部分（大写罗马数字页码 I, II, III...） --------------------
+\frontmatter
+\input{chapters/abstract_zh}
+\input{chapters/abstract_en}
+\maketoc
+
+%-------------------- 正文部分（阿拉伯数字页码 1, 2, 3...） --------------------
+\mainmatter
+\input{chapters/chap1}
+\input{chapters/chap2}
+\input{chapters/chap3}
+\input{chapters/chap4}
+\input{chapters/chap5}
+
+%-------------------- 后置部分（参考文献、发表论文、致谢） --------------------
+\backmatter
+\bibliographystyle{gbt7714-numerical}
+\bibliography{refs}
+
+\input{chapters/publications}
+\input{chapters/acknowledgements}
+
+\end{document}

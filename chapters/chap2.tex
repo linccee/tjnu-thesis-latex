@@ -1,0 +1,74 @@
+\chapter{基于卫星图像台风强度预测算法}
+
+\section{引言}
+本研究聚焦于利用深度学习技术从卫星遥感图像中自动提取台风螺旋云带与台风眼结构特征，实现高精度的热带气旋强度估计。
+
+\section{架构}
+如图~\ref{fig:wawlnet}~所示，本文提出的 WAWL-Net 混合模型结合了局部卷积归纳偏置与全局注意力建模能力。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig2_1_wawlnet.png}
+  \caption{WAWL-Net模型架构}
+  \label{fig:wawlnet}
+\end{figure}
+
+\section{模块}
+权重聚合卷积模块的核心创新在于通过低秩权重聚合显著降低高维特征图的计算复杂度。总开销分解如下：
+\begin{equation}
+  \mathcal{O}_{\mathrm{attn}} = HWC\left(1 + \frac{2}{r}\right) + \frac{KC}{r} \approx 1.05 \times 10^{6}
+  \label{eq:o_attn}
+\end{equation}
+\begin{equation}
+  \mathcal{O}_{\mathrm{agg}} = KCC'D_{k}^{2} \approx 1.47 \times 10^{5}
+  \label{eq:o_agg}
+\end{equation}
+\begin{equation}
+  \mathcal{O}_{\mathrm{conv}} = HWC'CD_{k}^{2} \approx 7.55 \times 10^{8}
+  \label{eq:o_conv}
+\end{equation}
+相较于标准卷积运算（式~\eqref{eq:o_conv}），该模块在保持表达能力的同时显著降低了参数量与计算开销。
+
+\section{机制}
+其中 $N$ 为图像块的数量，$Q_i$、$K_j$、$V_j$ 为维度为 $d$ 的特征向量。
+
+\section{模块}
+该模块通过多尺度小波变换捕捉台风不同频段的空间纹理特征。
+
+\section{实验与结果分析}
+
+\subsection{数据集与评价指标}
+本研究采用 TCIR 数据集进行模型训练与验证。均方根误差（RMSE）用于评估模型在数据集中的性能，定义如下：
+\begin{equation}
+  \mathrm{RMSE} = \sqrt{\frac{1}{N}\sum_{i=1}^{N}(x_i - \hat{x}_i)^{2}}
+  \label{eq:rmse}
+\end{equation}
+其中，$x_i$ 是指观测到的真实强度，$\hat{x}_i$ 是指模型估计的强度，$N$ 是数据集中的样本数。RMSE 度量在热带气旋强度估算中具有独特优势，因其采用二次加权评估预测误差，能更敏感地捕捉极端天气场景中对业务运行至关重要的显著偏差。这一特性与实际影响高度吻合：相较于热带低压，低估超级热带气旋强度 20 节可能导致严重程度显著增加的后果。
+
+\subsection{实验环境与训练设置}
+该网络采用 PyTorch 深度学习框架构建，并在 GPU 计算节点上完成端到端训练。
+
+\subsection{台风强度估计对比实验结果分析}
+TC 强度估计本质上是气象建模中的回归问题。为进一步检验模型的区域适应性，我们在 TCIR 测试集上进行了流域级评估。如表~\ref{tab:basin_perf}~所示，该模型在多个主要洋盆均取得了稳定的预测精度。
+
+\begin{table}[htbp]
+  \centering
+  \caption{热带气旋流域间强度预测性能比较}
+  \label{tab:basin_perf}
+  \begin{tabular}{cccc}
+    \toprule
+    Basin & Samples & Wind Speed Range & RMSE(knots) \\
+    \midrule
+    West Pacific & 1200 & 15.0--170.0 & 10.97 \\
+    East Pacific & 1339 & 15.0--130.0 & 5.97 \\
+    Atlantic     & 1219 & 20.0--145.0 & 6.18 \\
+    Overall      & 3758 & 15.0--170.0 & 7.63 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{台风强度估计消融实验结果分析}
+在本节中，本文首先分析了架构中各模块的重要性，验证了权重聚合卷积与小波线性注意力对整体性能的正向增益。
+
+\section{本章小结}
+本章围绕台风强度估计这一核心目标，系统提出了一个名为 WAWL-Net 的混合深度学习模型，并对其方法论与实验结果进行了全面阐述。
